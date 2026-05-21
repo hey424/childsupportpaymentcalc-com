@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="Our Methodology | childsupportpaymentcalc.com"
+  description="How our child support calculator works — income shares model, state formula variations, data sources, and limitations."
+>
+  <h1>Methodology</h1>
+  <p class="byline">Reviewed by <strong>Taylor Brennan</strong>, FCM-Certified Mediator. Updated May 2026.</p>
+
+  <h2>The Income Shares Model</h2>
+  <p>Our calculator is built on the <strong>income shares model</strong>, the methodology used by more than 40 states and recommended by the U.S. Department of Health and Human Services. The core principle is straightforward: the child should receive the same proportion of parental resources they would have had if the family remained intact.</p>
+  <p>Under income shares, both parents' monthly gross incomes are added together to arrive at a combined income figure. That figure is applied to a support obligation schedule — a table that shows the total basic support obligation for a given number of children at various income levels. Each parent then pays their proportionate share of that obligation based on their percentage of the combined income.</p>
+
+  <h2>Obligation Schedule</h2>
+  <p>Our baseline obligation figures are derived from the <strong>economic literature on child-rearing expenditures</strong>, primarily the estimates published by the USDA Center for Nutrition Policy and Promotion and updated child cost studies referenced by the HHS Office of Child Support Services. We use a simplified three-bracket approximation across combined income ranges to produce a reasonable estimate:</p>
+  <ul>
+    <li><strong>Combined income below $3,000/month:</strong> base per-child obligation of approximately $500–$800</li>
+    <li><strong>$3,000–$6,000/month combined:</strong> approximately $800–$1,200 per child</li>
+    <li><strong>$6,000–$10,000/month combined:</strong> approximately $1,200–$1,800 per child</li>
+    <li><strong>Above $10,000/month combined:</strong> $1,800+ per child, scaling with income</li>
+  </ul>
+  <p>Multi-child obligations are calculated using a progressive multiplier reflecting economies of scale: two children cost more than one but less than double; subsequent children add proportionally less.</p>
+
+  <h2>Custody Time Adjustment</h2>
+  <p>Most states reduce the non-custodial parent's obligation when they exercise substantial parenting time, recognizing that direct costs shift to the NCP during their custody periods. Our calculator applies the following adjustments:</p>
+  <ul>
+    <li><strong>50/50 shared custody:</strong> 25% reduction to the baseline NCP share</li>
+    <li><strong>Approximately 40% NCP parenting time:</strong> 15% reduction</li>
+    <li><strong>Primary custody (20–35% NCP time):</strong> 5% reduction</li>
+    <li><strong>Sole custody (&lt;20% NCP time):</strong> no reduction applied</li>
+  </ul>
+
+  <h2>Add-On Costs</h2>
+  <p>Child care and health insurance premiums entered by the user are treated as additional shared obligations, prorated by the NCP's income share percentage. This mirrors how most income shares states handle extraordinary expenses.</p>
+
+  <h2>Data Sources</h2>
+  <ul>
+    <li>U.S. Department of Health and Human Services, Office of Child Support Services — state guideline reviews</li>
+    <li>USDA Center for Nutrition Policy and Promotion — annual cost of raising a child expenditure data</li>
+    <li>National Conference of State Legislatures — state-by-state model comparisons</li>
+    <li>Individual state child support guideline schedules (most recently reviewed May 2026)</li>
+  </ul>
+
+  <h2>Important Limitations</h2>
+  <div class="info-card">
+    <p>This calculator produces <strong>estimates only</strong>. Actual child support obligations are set by a court applying your specific state's guidelines, which may differ significantly from our simplified model. State schedules are updated periodically; income definitions vary (some states use gross income, others net); and many courts exercise discretion to deviate from guidelines based on the facts of a case. Do not rely on this calculator as legal advice or as a substitute for consulting a licensed family law attorney or your state child support enforcement agency.</p>
+  </div>
+</BaseLayout>

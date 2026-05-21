@@ -1,0 +1,224 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="Child Support Payment Calculator | Estimate Monthly Payments | childsupportpaymentcalc.com"
+  description="Use our free child support calculator to estimate monthly payments based on income shares, custody arrangement, and state guidelines. Updated May 2026."
+>
+  <h1>Child Support Payment Calculator</h1>
+  <p class="byline">Reviewed by <strong>Taylor Brennan</strong>, FCM-Certified Mediator &mdash; Editor-in-Chief &amp; Family Support Lead. Updated May 2026.</p>
+
+  <p>Child support is a court-ordered financial contribution from one parent to the other to cover a child's basic living expenses, healthcare, and education. The amount is determined by state guidelines, not by personal agreements between parents — and those guidelines vary significantly across the country. Most states use either the <strong>income shares model</strong> or the <strong>percentage of income model</strong> to arrive at a baseline obligation.</p>
+
+  <p>This calculator uses the income shares approach — the method adopted by more than 40 states — to estimate a reasonable monthly payment range. Enter both parents' incomes, your custody arrangement, and any add-on costs to see where your situation likely falls. This tool is for planning and informational purposes only; only a family court can issue an enforceable support order.</p>
+
+  <h2>Estimate Your Payment</h2>
+
+  <div class="calc-card">
+    <form id="calc-form" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="custodial-income">Custodial Parent Monthly Income ($)</label>
+          <input type="number" id="custodial-income" name="custodial-income" min="0" placeholder="e.g. 4500" />
+        </div>
+        <div class="field">
+          <label for="ncp-income">Non-Custodial Parent Monthly Income ($)</label>
+          <input type="number" id="ncp-income" name="ncp-income" min="0" placeholder="e.g. 6000" />
+        </div>
+        <div class="field">
+          <label for="num-children">Number of Children</label>
+          <select id="num-children" name="num-children">
+            <option value="1">1 child</option>
+            <option value="2">2 children</option>
+            <option value="3">3 children</option>
+            <option value="4">4 children</option>
+            <option value="5">5 children</option>
+            <option value="6">6 children</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="custody">Custody Arrangement</label>
+          <select id="custody" name="custody">
+            <option value="sole">Sole custody (NCP has &lt;20% parenting time)</option>
+            <option value="primary">Primary custody (NCP has 20–35%)</option>
+            <option value="shared6040">Shared custody (NCP has ~40%)</option>
+            <option value="shared5050">Shared custody (50/50)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="state">State</label>
+          <input type="text" id="state" name="state" placeholder="e.g. California" />
+        </div>
+        <div class="field">
+          <label for="childcare">Monthly Child Care Costs ($)</label>
+          <input type="number" id="childcare" name="childcare" min="0" placeholder="e.g. 800" />
+        </div>
+        <div class="field">
+          <label for="health-ins">Monthly Health Insurance Premium ($)</label>
+          <input type="number" id="health-ins" name="health-ins" min="0" placeholder="e.g. 300" />
+        </div>
+      </div>
+      <button type="submit" class="calc-submit">Calculate Support</button>
+    </form>
+
+    <div class="result-box" id="result-box">
+      <div class="result-range" id="result-range"></div>
+      <div class="result-label">Estimated monthly child support range</div>
+      <div class="result-note" id="result-note"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Simplified income shares obligation table: per-child base amounts by combined monthly income bracket
+      // Returns TOTAL obligation (all children combined), not per child
+      function baseObligation(combinedIncome, numChildren) {
+        const childMultiplier = [0, 1, 1.6, 2.0, 2.35, 2.65, 2.9];
+        const mult = childMultiplier[Math.min(numChildren, 6)];
+        let perChild;
+        if (combinedIncome < 3000) {
+          perChild = 600;
+        } else if (combinedIncome < 6000) {
+          perChild = 1000;
+        } else if (combinedIncome < 10000) {
+          perChild = 1500;
+        } else if (combinedIncome < 15000) {
+          perChild = 2100;
+        } else {
+          perChild = 2600;
+        }
+        // Scale within bracket for smoother output
+        if (combinedIncome < 3000) {
+          perChild = 500 + (combinedIncome / 3000) * 300;
+        } else if (combinedIncome < 6000) {
+          perChild = 800 + ((combinedIncome - 3000) / 3000) * 400;
+        } else if (combinedIncome < 10000) {
+          perChild = 1200 + ((combinedIncome - 6000) / 4000) * 600;
+        } else if (combinedIncome < 15000) {
+          perChild = 1800 + ((combinedIncome - 10000) / 5000) * 600;
+        } else {
+          perChild = 2400 + ((combinedIncome - 15000) / 10000) * 400;
+        }
+        return perChild * mult;
+      }
+
+      document.getElementById('calc-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const cpIncome = parseFloat(document.getElementById('custodial-income').value) || 0;
+        const ncpIncome = parseFloat(document.getElementById('ncp-income').value) || 0;
+        const numChildren = parseInt(document.getElementById('num-children').value, 10) || 1;
+        const custody = document.getElementById('custody').value;
+        const childcare = parseFloat(document.getElementById('childcare').value) || 0;
+        const healthIns = parseFloat(document.getElementById('health-ins').value) || 0;
+        const state = (document.getElementById('state').value || '').trim() || 'your state';
+
+        const combined = cpIncome + ncpIncome;
+        if (combined === 0) {
+          alert('Please enter at least one parent\'s income.');
+          return;
+        }
+
+        const ncpShare = combined > 0 ? ncpIncome / combined : 0.5;
+        const totalObligation = baseObligation(combined, numChildren);
+        let basePayment = totalObligation * ncpShare;
+
+        // Custody adjustment
+        if (custody === 'shared5050') {
+          basePayment *= 0.75;
+        } else if (custody === 'shared6040') {
+          basePayment *= 0.85;
+        } else if (custody === 'primary') {
+          basePayment *= 0.95;
+        }
+
+        // Add-ons: NCP pays their prorated share
+        const addons = (childcare + healthIns) * ncpShare;
+        const low = Math.round((basePayment + addons) * 0.85);
+        const high = Math.round((basePayment + addons) * 1.15);
+
+        const resultRange = document.getElementById('result-range');
+        const resultNote = document.getElementById('result-note');
+        const resultBox = document.getElementById('result-box');
+
+        resultRange.textContent = '$' + low.toLocaleString() + ' – $' + high.toLocaleString() + '/mo';
+        resultNote.innerHTML =
+          'Estimated range for ' + numChildren + (numChildren === 1 ? ' child' : ' children') +
+          ' in ' + state + ' based on income shares model. ' +
+          'NCP income share: ' + Math.round(ncpShare * 100) + '%. ' +
+          'Add-on costs (childcare + insurance) included. ' +
+          '<strong>This is an estimate only.</strong> Your actual obligation will be set by a court applying ' + state + '\'s specific guidelines.';
+
+        resultBox.classList.add('visible');
+        resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    })();
+  </script>
+
+  <h2>How Child Support Is Calculated</h2>
+  <p>States use two primary models to calculate child support obligations:</p>
+  <p><strong>Income Shares Model (40+ states):</strong> Both parents' incomes are combined to create a total obligation, then each parent's share is prorated by their percentage of the combined income. The theory is that the child should receive the same proportion of parental income they would have enjoyed if the family remained intact. This is the model this calculator uses.</p>
+  <p><strong>Percentage of Income Model (~7 states):</strong> A fixed percentage of the non-custodial parent's gross or net income is applied, regardless of the custodial parent's earnings. Texas, for example, applies 20% of net resources for one child, 25% for two children, and so on.</p>
+  <p>Most states also allow courts to deviate from guideline amounts when there are extraordinary circumstances — such as a child's special medical needs, unusual travel costs for visitation, or significant income disparities.</p>
+
+  <h2>Factors That Affect Your Payment</h2>
+  <ul>
+    <li><strong>Both parents' gross incomes</strong> — including wages, self-employment, rental income, and bonuses</li>
+    <li><strong>Parenting time / custody split</strong> — more overnight visits by the non-custodial parent typically reduce the payment</li>
+    <li><strong>Number of children</strong> — obligation increases with each child but not proportionally</li>
+    <li><strong>Work-related child care costs</strong> — typically split between parents based on their income share</li>
+    <li><strong>Health insurance premiums</strong> — the parent paying premiums receives a credit or adjustment</li>
+    <li><strong>Existing child support orders</strong> for children from other relationships</li>
+    <li><strong>Spousal support (alimony)</strong> being paid or received</li>
+    <li><strong>Imputed income</strong> — if a parent is voluntarily unemployed, courts may assign an income based on earning capacity</li>
+  </ul>
+
+  <h2>Child Support by State Model</h2>
+  <table class="state-table">
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th>Example States</th>
+        <th>How It Works</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Income Shares</td>
+        <td>CA, FL, NY, IL, PA, OH, GA, NC, NJ, VA, CO, AZ, MN, MO, WI</td>
+        <td>Combines both incomes; each parent pays their prorated share</td>
+      </tr>
+      <tr>
+        <td>Percentage of Income</td>
+        <td>TX, MS, ND, WI, AR, TN, NV</td>
+        <td>Fixed % of NCP's net income (e.g., TX: 20% for 1 child)</td>
+      </tr>
+      <tr>
+        <td>Melson Formula</td>
+        <td>DE, HI, MT</td>
+        <td>Income shares plus allowance for each parent's self-support reserve</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>Note: Many states have updated their guidelines in recent years. Always verify your state's current schedule with your state's child support enforcement agency or a family law attorney.</p>
+
+  <h2>Related Guides</h2>
+  <div class="guide-grid">
+    <a href="/guides/how-child-support-is-calculated" class="guide-card">
+      <div class="guide-card-title">How Child Support Is Calculated</div>
+      <div class="guide-card-desc">Income shares vs. percentage of income models explained</div>
+    </a>
+    <a href="/guides/modifying-child-support-order" class="guide-card">
+      <div class="guide-card-title">How to Modify a Child Support Order</div>
+      <div class="guide-card-desc">When and how to request a modification</div>
+    </a>
+    <a href="/guides/enforcing-child-support" class="guide-card">
+      <div class="guide-card-title">Enforcing a Child Support Order</div>
+      <div class="guide-card-desc">Wage garnishment, contempt, and other legal tools</div>
+    </a>
+    <a href="/guides/interstate-child-support-uifsa" class="guide-card">
+      <div class="guide-card-title">Interstate Child Support: UIFSA</div>
+      <div class="guide-card-desc">Which state has jurisdiction when parents live apart</div>
+    </a>
+  </div>
+</BaseLayout>

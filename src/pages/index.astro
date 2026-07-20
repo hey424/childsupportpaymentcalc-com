@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import LeadCapture from '../components/LeadCapture.astro';
 ---
 <BaseLayout
   title="Child Support Payment Calculator | Estimate Monthly Payments | childsupportpaymentcalc.com"
@@ -61,7 +62,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <button type="submit" class="calc-submit">Calculate Support</button>
     </form>
 
-    <div class="result-box" id="result-box">
+    
+
+  <LeadCapture caseType="child_support" caseTypeLabel="Child Support" />
+<div class="result-box" id="result-box">
       <div class="result-range" id="result-range"></div>
       <div class="result-label">Estimated monthly child support range</div>
       <div class="result-note" id="result-note"></div>
@@ -204,19 +208,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   <h2>Related Guides</h2>
   <div class="guide-grid">
-    <a href="/guides/how-child-support-is-calculated" class="guide-card">
+    <a href="/guides/how-child-support-is-calculated/" class="guide-card">
       <div class="guide-card-title">How Child Support Is Calculated</div>
       <div class="guide-card-desc">Income shares vs. percentage of income models explained</div>
     </a>
-    <a href="/guides/modifying-child-support-order" class="guide-card">
+    <a href="/guides/modifying-child-support-order/" class="guide-card">
       <div class="guide-card-title">How to Modify a Child Support Order</div>
       <div class="guide-card-desc">When and how to request a modification</div>
     </a>
-    <a href="/guides/enforcing-child-support" class="guide-card">
+    <a href="/guides/enforcing-child-support/" class="guide-card">
       <div class="guide-card-title">Enforcing a Child Support Order</div>
       <div class="guide-card-desc">Wage garnishment, contempt, and other legal tools</div>
     </a>
-    <a href="/guides/interstate-child-support-uifsa" class="guide-card">
+    <a href="/guides/interstate-child-support-uifsa/" class="guide-card">
       <div class="guide-card-title">Interstate Child Support: UIFSA</div>
       <div class="guide-card-desc">Which state has jurisdiction when parents live apart</div>
     </a>
